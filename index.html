@@ -172,7 +172,8 @@ var Q=[
  {q:'البطريق طائر يستطيع الطيران لمسافات طويلة في السماء.',o:['صح','خطأ'],a:1,tf:1},
  {q:'تقع الأهرامات الثلاثة في مدينة الجيزة.',o:['صح','خطأ'],a:0,tf:1}
 ];
-var CHEER=['ممتاز!','برافو عليك!','شاطر!','رائع!','عاش!','إجابة صح!'];
+var CHEER=['Amazing!','Fantastic job!','You nailed it!','Boom! Correct!','Brilliant!','Incredible!','Yes! Keep going!','Awesome!'];
+var FIRE=["You're on fire!","Unstoppable!","Legendary streak!","Wow! What a champion!"];
 var TIME=20,i=0,score=0,streak=0,locked=false,tick=null,left=TIME,player='',sound=true;
 var $=function(id){return document.getElementById(id)};
 
@@ -204,17 +205,23 @@ function sFanfare(){
   tone(N.G5,.6,.2,'triangle');tone(N.C6,.8,.9,'sine',.24);tone(N.E6,.8,.9,'sine',.18);tone(N.G6,.8,.9,'sine',.14);
 }
 function sStart(){tone(N.G5,0,.12,'triangle');tone(N.C6,.1,.3,'triangle')}
-function cheer(){
+function pickVoice(){
+  var vs=speechSynthesis.getVoices().filter(function(x){return x.lang&&x.lang.toLowerCase().indexOf('en')===0});
+  var pref=/samantha|zira|jenny|aria|google us english|google uk english female|female|karen|moira|tessa|susan/i;
+  return vs.filter(function(x){return pref.test(x.name)})[0]||vs[0]||null;
+}
+function cheer(n){
   if(!sound||!window.speechSynthesis)return;
   try{
     speechSynthesis.cancel();
-    var u=new SpeechSynthesisUtterance(CHEER[Math.floor(Math.random()*CHEER.length)]);
-    u.lang='ar-EG';u.pitch=1.3;u.rate=1.05;u.volume=.9;
-    var v=speechSynthesis.getVoices().filter(function(x){return x.lang&&x.lang.indexOf('ar')===0})[0];
-    if(v)u.voice=v;
-    setTimeout(function(){speechSynthesis.speak(u)},350);
+    var list=n>=3?FIRE:CHEER;
+    var u=new SpeechSynthesisUtterance(list[Math.floor(Math.random()*list.length)]);
+    u.lang='en-US';u.pitch=1.45;u.rate=1.12;u.volume=1;
+    var v=pickVoice();if(v)u.voice=v;
+    setTimeout(function(){speechSynthesis.speak(u)},300);
   }catch(e){}
 }
+if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices()}}
 $('snd').addEventListener('click',function(){sound=!sound;this.textContent=sound?'🔊':'🔇';if(!sound&&window.speechSynthesis)speechSynthesis.cancel()});
 
 /* ---------- flow ---------- */
@@ -269,7 +276,7 @@ function answer(k,ev){
     $('fb').style.color='#4ade80';
     var r=btns[k].getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
     burst(x,y,50+streak*10);plus(x,r.top-10,'+1 ⭐');flash('rgba(34,197,94,.35)');
-    sCorrect(streak);cheer();setCombo();
+    sCorrect(streak);cheer(streak);setCombo();
   }else{
     streak=0;setCombo();
     if(k>=0)btns[k].classList.add('bad');
